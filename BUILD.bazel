@@ -1,6 +1,7 @@
 load("//build/bazel_mgk_rules:mgk_ddk_ko.bzl", "define_mgk_ddk_ko")
 load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
 load("@mgk_info//:kernel_version.bzl","kernel_version")
+load("@mgk_info//:dict.bzl","DEFCONFIG_OVERLAYS")
 
 package(
     default_visibility = [
@@ -271,5 +272,6 @@ define_mgk_ddk_ko(
         "//kernel_device_modules-{}/drivers/misc/mediatek/conn_md:conn_md_drv".format(kernel_version),
         "//kernel_device_modules-{}/drivers/misc/mediatek/eccci:ccci_md_all".format(kernel_version),
         "//kernel_device_modules-{}/drivers/gpu/drm/mediatek/mediatek_v2:mtk_disp_notify".format(kernel_version),
-    ],
+    ] + (["//kernel_device_modules-{}/drivers/memory/mediatek:emimpu".format(kernel_version),]
+         if "entry_level" in DEFCONFIG_OVERLAYS or "mt6768_overlay.config" in DEFCONFIG_OVERLAYS else []),
 )
