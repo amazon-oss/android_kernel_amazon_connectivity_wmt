@@ -224,6 +224,7 @@ ifeq ($(KERNEL_VERSION_SUPPORT_CHIPID_LIST),)
 ifneq ($(CONNSYS_PLATFORM),)
 ifneq ($(wildcard $(KO_CODE_PATH)/common_main/platform/$(CONNSYS_PLATFORM).c),)
 $(MODULE_NAME)-objs += common_main/platform/$(CONNSYS_PLATFORM).o
+ccflags-y += -DCONFIG_MTK_COMBO_CHIP_CONSYS_$(patsubst mt%,%,$(CONNSYS_PLATFORM))
 ifneq ($(wildcard $(KO_CODE_PATH)/common_main/platform/$(CONNSYS_PLATFORM)_dbg.c),)
 $(MODULE_NAME)-objs += common_main/platform/$(CONNSYS_PLATFORM)_dbg.o
 endif
