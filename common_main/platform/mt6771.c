@@ -43,8 +43,16 @@
 #include "mt6771.h"
 #include "mtk_wcn_consys_hw.h"
 
-#ifdef CONFIG_MTK_EMI
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0))
+#if IS_ENABLED(CONFIG_MTK_EMI_LEGACY)
+#define CONSYS_ENABLE_EMI_MPU 1
+#include "soc/mediatek/emi.h"
+#endif
+#else
+#if IS_ENABLED(CONFIG_MTK_EMI) || IS_ENABLED(CONFIG_MTK_EMI_LEGACY)
+#define CONSYS_ENABLE_EMI_MPU 1
 #include <mt_emi_api.h>
+#endif
 #endif
 
 #if CONSYS_PMIC_CTRL_ENABLE
@@ -910,7 +918,21 @@ static INT32 consys_hw_wifi_vcn33_ctrl(UINT32 enable)
 
 static INT32 consys_emi_mpu_set_region_protection(VOID)
 {
-#ifdef CONFIG_MTK_EMI
+#ifdef CONSYS_ENABLE_EMI_MPU
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0))
+	struct emimpu_region_t region;
+	unsigned long long start = gConEmiPhyBase + SZ_1M / 2 - SZ_64K;
+	unsigned long long end = gConEmiPhyBase + gConEmiSize - 1;
+
+	mtk_emimpu_init_region(&region, REGION_CONN);
+	mtk_emimpu_set_addr(&region, start, end);
+	mtk_emimpu_set_apc(&region, DOMAIN_AP, MTK_EMIMPU_NO_PROTECTION);
+	mtk_emimpu_set_apc(&region, DOMAIN_CONN, MTK_EMIMPU_NO_PROTECTION);
+	mtk_emimpu_set_protection(&region);
+	mtk_emimpu_free_region(&region);
+
+	WMT_PLAT_PR_INFO("setting MPU for EMI share memory\n");
+#else
 	struct emi_region_info_t region_info;
 
 	/*set MPU for EMI share Memory */
@@ -924,6 +946,7 @@ static INT32 consys_emi_mpu_set_region_protection(VOID)
 			FORBIDDEN, FORBIDDEN, FORBIDDEN, FORBIDDEN, FORBIDDEN, FORBIDDEN,
 			NO_PROTECTION, FORBIDDEN, NO_PROTECTION);
 	emi_mpu_set_protection(&region_info);
+#endif
 #endif
 	return 0;
 }
