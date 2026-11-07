@@ -436,7 +436,6 @@ static INT32 _hif_sdio_wake_up_ctrl(MTK_WCN_HIF_SDIO_CLTCTX ctx)
 	UINT32 cpupcr_value = 0x00;
 	INT32 i = 0;
 	UINT32 delay_us = 500;
-	WMT_GPIO_STATE_INFO gpio_state_list[2];
 
 	HIF_SDIO_DBG_FUNC("wakeup  chip from deep sleep!\n");
 	if (gpio_ctrl_info.gpio_ctrl_state[GPIO_CHIP_WAKE_UP_PIN].gpio_num != DEFAULT_PIN_ID) {
@@ -448,10 +447,6 @@ static INT32 _hif_sdio_wake_up_ctrl(MTK_WCN_HIF_SDIO_CLTCTX ctx)
 		return -2;
 	}
 	/*1.pull GPIO_CHIP_WAKE_UP_PIN  out 0*/
-	gpio_state_list[0].gpio_num =  gpio_ctrl_info.gpio_ctrl_state[GPIO_CHIP_WAKE_UP_PIN].gpio_num-280;
-	_wmt_gpio_pre_regs(gpio_state_list[0].gpio_num,  &gpio_state_list[0]);
-	gpio_state_list[1].gpio_num =  gpio_ctrl_info.gpio_ctrl_state[GPIO_CHIP_DEEP_SLEEP_PIN].gpio_num-280;
-	_wmt_gpio_pre_regs(gpio_state_list[1].gpio_num,  &gpio_state_list[1]);
 
 	if (gpio_ctrl_info.gpio_ctrl_state[GPIO_CHIP_WAKE_UP_PIN].gpio_num != DEFAULT_PIN_ID) {
 		gpio_direction_output(gpio_ctrl_info.gpio_ctrl_state[GPIO_CHIP_WAKE_UP_PIN].gpio_num, 0);
@@ -481,13 +476,6 @@ static INT32 _hif_sdio_wake_up_ctrl(MTK_WCN_HIF_SDIO_CLTCTX ctx)
 			HIF_SDIO_ERR_FUNC
 				("wake up fail!, polling ACK_B pin low over 60 count, time:%dus, count:%d\n",
 				(usec - usec_old), polling_counter);
-			HIF_SDIO_INFO_FUNC("Dump EINT_B, ACT_B history states!\n");
-			_wmt_dump_gpio_pre_regs(gpio_state_list[0]);
-			_wmt_dump_gpio_pre_regs(gpio_state_list[1]);
-			HIF_SDIO_INFO_FUNC("Dump EINT_B, ACT_B current states!\n");
-			_wmt_dump_gpio_regs(gpio_state_list[0].gpio_num);
-			_wmt_dump_gpio_regs(gpio_state_list[1].gpio_num);
-
 			HIF_SDIO_INFO_FUNC("read cccr info !\n");
 			for (i = 0; i < 8; i++) {
 				ret = mtk_wcn_hif_sdio_f0_readb(ctx, CCCR_F8 + i, &cccr_value);
@@ -508,8 +496,6 @@ static INT32 _hif_sdio_wake_up_ctrl(MTK_WCN_HIF_SDIO_CLTCTX ctx)
 				HIF_SDIO_ERR_FUNC("read cpupcr value (0x%x)\n", cpupcr_value);
 				msleep(20);
 			}
-			_wmt_dump_gpio_regs(gpio_state_list[0].gpio_num);
-			_wmt_dump_gpio_regs(gpio_state_list[1].gpio_num);
 			ret = -11;
 			break;
 		}
