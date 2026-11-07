@@ -169,13 +169,6 @@ $(MODULE_NAME)-objs += common_detect/sdio_detect.o
 $(MODULE_NAME)-objs += common_detect/mtk_wcn_stub_alps.o
 $(MODULE_NAME)-objs += common_detect/wmt_gpio.o
 
-$(MODULE_NAME)-objs += common_detect/drv_init/fm_drv_init.o
-$(MODULE_NAME)-objs += common_detect/drv_init/conn_drv_init.o
-$(MODULE_NAME)-objs += common_detect/drv_init/bluetooth_drv_init.o
-$(MODULE_NAME)-objs += common_detect/drv_init/wlan_drv_init.o
-$(MODULE_NAME)-objs += common_detect/drv_init/common_drv_init.o
-$(MODULE_NAME)-objs += common_detect/drv_init/gps_drv_init.o
-
 
 ###############################################################################
 # common_main
